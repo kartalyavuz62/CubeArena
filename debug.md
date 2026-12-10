@@ -7,7 +7,7 @@
 - **Output Log:** `[Licensing::Module] Error: 'com.unity.editor.headless' was not found.` / `No valid Unity Editor license found.`
 - **My prompt:** "go" (phase 1: create project + git)
 - **The fix:** wrote the minimal skeleton by hand (`Assets/`, `Packages/manifest.json`, `ProjectSettings/ProjectVersion.txt`) and opened it in Unity Hub, which generates the rest
-- **Did it work?:** pending until the project opens in Hub
+- **Did it work?:** yes, Unity generated ProjectSettings on first open
 
 ## Unity editor does not open (no license)
 - **When I:** opened the project in the Unity editor (GUI, no batchmode)
@@ -15,5 +15,5 @@
 - **But:** Unity quit right away, no Library folder was created
 - **Output Log:** `[Licensing::Module] Error: Access token is unavailable; failed to update` / `'com.unity.editor.ui' was not found.` / `No valid Unity Editor license found.`
 - **My prompt:** "sen kontrol et pc yi hallet"
-- **The fix:** sign in to Unity Hub and add a free Personal license (Hub > Preferences > Licenses > Add)
-- **Did it work?:** pending
+- **The fix:** sign in to Unity Hub and add a free Personal license (Hub > Preferences > Licenses > Add). First try failed: `Cannot save ULF license file ... The operation was canceled` because `/Library/Application Support/Unity/` could not be created in time (admin prompt). Removed the empty `Unity_lic.ulf` and tried again.
+- **Did it work?:** yes, second try after the folder existed; Unity_lic.ulf saved, editor opens with 0 errors
