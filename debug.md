@@ -26,3 +26,12 @@
 - **My prompt:** "Evet, geç" (phase 4: scene setup)
 - **The fix:** added `using UnityEngine.SceneManagement;`. Unity only refreshes/recompiles while it is the frontmost app, so the script keeps Unity in front (System Events `set frontmost`) until the log shows `#JOB_DONE_OK`
 - **Did it work?:** yes, log shows `Arena scene saved to Assets/Scenes/Arena.unity #JOB_DONE_OK`
+
+## EditMode tests failed in SetUp
+- **When I:** ran the Health guard tests (`touch Temp/run_tests.trigger`)
+- **I expected:** `TESTS PASS passed=7`
+- **But:** all 7 tests failed in SetUp
+- **Output Log:** `Unhandled log message: '[Assert] Assertion failed on expression: 'ShouldRunBehaviour()''`
+- **My prompt:** "Evet, çalıştı" (go on to phase 5: automated test)
+- **The fix:** `SendMessage("Start")` is not allowed on a MonoBehaviour in Edit Mode; call the private `Start()` with reflection (`GetMethod("Start", BindingFlags.NonPublic | BindingFlags.Instance).Invoke`). Also: create the trigger only after compile finished, a domain reload stops a running test run
+- **Did it work?:** yes, `TESTS PASS passed=7 failed=0 #JOB_DONE_OK`

@@ -21,3 +21,5 @@ Unity 6000.4.1f1 OOP course project (Step 1 due Fri 11 Dec 14:00).
 - Unity only refreshes and recompiles while it is the frontmost app. After editing scripts, bring it to front with `osascript -e 'tell application "System Events" to set frontmost of (first process whose name is "Unity") to true'` and wait for the log.
 - Rebuild the scene from outside: `touch Temp/build_arena.trigger` (handled by `Assets/Editor/ArenaBuilder.cs`), log line ends with `#JOB_DONE_OK`.
 - `Scene` type needs `using UnityEngine.SceneManagement;` (not only `UnityEditor.SceneManagement`).
+- Run tests from outside: `touch Temp/run_tests.trigger` (handled by `Assets/Editor/TestJob.cs`), log line `TESTS PASS|FAIL ... #JOB_DONE_OK`. Wait for compile to finish first, a domain reload stops the run.
+- In EditMode tests never `SendMessage("Start")` on a MonoBehaviour (`ShouldRunBehaviour()` assert); call `Start()` with reflection.
