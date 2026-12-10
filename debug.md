@@ -17,3 +17,12 @@
 - **My prompt:** "sen kontrol et pc yi hallet"
 - **The fix:** sign in to Unity Hub and add a free Personal license (Hub > Preferences > Licenses > Add). First try failed: `Cannot save ULF license file ... The operation was canceled` because `/Library/Application Support/Unity/` could not be created in time (admin prompt). Removed the empty `Unity_lic.ulf` and tried again.
 - **Did it work?:** yes, second try after the folder existed; Unity_lic.ulf saved, editor opens with 0 errors
+
+## ArenaBuilder did not compile and Unity did not recompile in the background
+- **When I:** added `Assets/Editor/ArenaBuilder.cs` and created `Temp/build_arena.trigger`
+- **I expected:** Unity compiles the editor script and builds `Assets/Scenes/Arena.unity`
+- **But:** first nothing happened, then a compile error; no scene was saved
+- **Output Log:** `Assets/Editor/ArenaBuilder.cs(40,9): error CS0246: The type or namespace name 'Scene' could not be found`
+- **My prompt:** "Evet, geç" (phase 4: scene setup)
+- **The fix:** added `using UnityEngine.SceneManagement;`. Unity only refreshes/recompiles while it is the frontmost app, so the script keeps Unity in front (System Events `set frontmost`) until the log shows `#JOB_DONE_OK`
+- **Did it work?:** yes, log shows `Arena scene saved to Assets/Scenes/Arena.unity #JOB_DONE_OK`
