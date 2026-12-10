@@ -5,3 +5,4 @@
 - Phase 3 (2026-12-11): done: Enemy (patrol, damage with cooldown on trigger) and HealthPotion (heal + destroy on trigger), 0 compile errors / next: scene setup (editor menu script) / problems: none
 - Phase 4 (2026-12-11): done: ArenaBuilder editor menu builds Arena.unity (ground, walls, player, 2 enemies, 3 potions, camera) + 5 materials, #JOB_DONE_OK / next: automated Health guard test (PASS/FAIL) / problems: missing using for Scene, Unity recompiles only when frontmost
 - Phase 5 (2026-12-11): done: 7 EditMode tests for Health guard, IsAlive and CharacterStats + TestJob runner, TESTS PASS passed=7 failed=0 / next: README final check + GitHub repo / problems: SendMessage Start not allowed in Edit Mode
+- Phase 6a (2026-12-11): done: user confirmed 7/7 tests green in Test Runner, README has roles + tests + editor tools / next: public GitHub repo + push / problems: none

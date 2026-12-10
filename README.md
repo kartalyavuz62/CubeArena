@@ -17,3 +17,13 @@ Open the project in Unity 6000.4.1f1, open `Assets/Scenes/Arena.unity` and press
 - Move: WASD or arrow keys
 - Avoid the red enemy cubes
 - Collect the green potions to heal
+
+## Tests
+
+`Assets/Editor/HealthGuardTests.cs` has 7 EditMode tests for the Health guard, `IsAlive` and `CharacterStats`.
+Run them with Window > General > Test Runner > EditMode > Run All, or with the menu Cube Arena > Run Tests.
+
+## Editor tools
+
+- Cube Arena > Build Arena Scene: rebuilds `Assets/Scenes/Arena.unity` from basic shapes (`Assets/Editor/ArenaBuilder.cs`)
+- Cube Arena > Run Tests: runs the tests and prints `TESTS PASS` or `TESTS FAIL` to the Console (`Assets/Editor/TestJob.cs`)
