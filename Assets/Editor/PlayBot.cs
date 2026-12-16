@@ -78,6 +78,23 @@ public static class PlayBot
             Check("gem score", player.Score, expectedScore);
             Check("gem destroyed", target == null ? 1 : 0, 1);
 
+            // Pulse: stand 1.5 units next to a gem (not touching it) and call ArenaManager.Pulse(),
+            // which calls Apply() through the List<Interactable>.
+            ScoreGem gem = Object.FindAnyObjectByType<ScoreGem>();
+            target = gem;
+            expectedScore = player.Score + gem.Amount;
+            Vector3 position = gem.transform.position;
+            player.transform.position = new Vector3(position.x + 1.5f, 0.5f, position.z);
+            Object.FindAnyObjectByType<ArenaManager>().Pulse();
+            stepTime = Time.time;
+            SessionState.SetInt(StepKey, 5);
+        }
+        else if (step == 5)
+        {
+            if (Time.time - stepTime < 0.5f) return;
+            Check("pulse gem score", player.Score, expectedScore);
+            Check("pulse gem destroyed", target == null ? 1 : 0, 1);
+
             string status = failures == "" ? "PASS" : "FAIL";
             Debug.Log("PLAYBOT " + status + failures + " #JOB_DONE_OK");
             failures = "";
