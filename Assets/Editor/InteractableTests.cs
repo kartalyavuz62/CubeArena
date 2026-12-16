@@ -1,7 +1,9 @@
 using System.Reflection;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.TestTools;
 
 // EditMode tests for the Interactable base class and its 3 child classes.
 public class InteractableTests
@@ -36,17 +38,18 @@ public class InteractableTests
         return item;
     }
 
-    // Calls the protected virtual Apply() through the BASE type: C# runs the child's override.
-    private void CallApply(Interactable item)
+    // base.Apply() calls Destroy(), which Unity does not allow in Edit Mode (it logs an error).
+    // In Play Mode it works; here we only tell the test that this error is expected.
+    private void ExpectDestroy()
     {
-        MethodInfo apply = typeof(Interactable).GetMethod("Apply", BindingFlags.NonPublic | BindingFlags.Instance);
-        apply.Invoke(item, new object[] { player });
+        LogAssert.Expect(LogType.Error, new Regex("Destroy may not be called from edit mode"));
     }
 
     [Test]
     public void EnemyLowersHealth()
     {
-        CallApply(AddItem<Enemy>(20));
+        Interactable item = AddItem<Enemy>(20);
+        item.Apply(player);
         Assert.AreEqual(player.MaxHealth - 20, player.Health);
     }
 
@@ -54,25 +57,31 @@ public class InteractableTests
     public void PotionRaisesHealth()
     {
         player.TakeDamage(50);
-        CallApply(AddItem<HealthPotion>(25));
+        Interactable item = AddItem<HealthPotion>(25);
+        ExpectDestroy();
+        item.Apply(player);
         Assert.AreEqual(player.MaxHealth - 25, player.Health);
     }
 
     [Test]
     public void GemAddsScore()
     {
-        CallApply(AddItem<ScoreGem>(10));
+        Interactable item = AddItem<ScoreGem>(10);
+        ExpectDestroy();
+        item.Apply(player);
         Assert.AreEqual(10, player.Score);
         Assert.AreEqual(player.MaxHealth, player.Health);
     }
 
     [Test]
-    public void BaseTypeArrayCallsEachOverride()
+    public void BaseTypeListCallsEachOverride()
     {
         Interactable[] items = { AddItem<Enemy>(40), AddItem<HealthPotion>(25), AddItem<ScoreGem>(10) };
+        ExpectDestroy();
+        ExpectDestroy();
         foreach (Interactable item in items)
         {
-            CallApply(item);
+            item.Apply(player);    // virtual call through the base type
         }
         Assert.AreEqual(player.MaxHealth - 40 + 25, player.Health);
         Assert.AreEqual(10, player.Score);
