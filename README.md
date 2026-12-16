@@ -13,14 +13,16 @@ Cube Arena is a small 3D Unity game made with basic shapes. The player moves a c
 ## Inheritance (Step 2)
 
 - **Base class** = `Interactable : MonoBehaviour`
-  - common touch code only here: `OnTriggerEnter`, `GetComponent<PlayerController>()`, `Destroy(gameObject)`
-  - virtual methods: `protected virtual void Apply(PlayerController player)` and `public virtual string Describe()`
-  - protected fields for the children: `amount`, `destroyAfterUse`
+  - common touch code only here: `OnTriggerEnter`, `GetComponent<PlayerController>()`, and `Destroy(gameObject)` in the parent `Apply`
+  - virtual methods: `public virtual void Apply(PlayerController player)` (parent version: log + remove one-time items) and `public virtual string Describe()`
+  - protected field for the children: `amount`
 - **Child classes** (each overrides `Apply` and `Describe`):
-  - `Enemy`: `player.TakeDamage(amount)`, sets the protected `destroyAfterUse = false`, does not call `base.Apply()`
+  - `Enemy`: `player.TakeDamage(amount)`, does not call `base.Apply()`, so it is not removed
   - `HealthPotion`: `base.Apply(player)` then `player.Heal(amount)`
   - `ScoreGem`: `base.Apply(player)` then `player.AddScore(amount)`
-- **Base-type list** = `ArenaManager` keeps every item in a `List<Interactable>` and calls the virtual `Describe()` on each one (Console at start + on-screen HUD)
+- **Base-type list** = `ArenaManager` keeps every item in a `List<Interactable>`:
+  - Space key = `Pulse()`: calls the virtual `item.Apply(player)` on every item near the player (enemy hurts, potion heals, gem gives score)
+  - calls the virtual `Describe()` on each item (Console at start + on-screen HUD)
 
 ## How to play
 
@@ -29,6 +31,7 @@ Open the project in Unity 6000.4.1f1, open `Assets/Scenes/Arena.unity` and press
 - Move: WASD or arrow keys
 - Avoid the red enemy cubes
 - Collect the green potions to heal and the yellow gems for score
+- Space: pulse, uses every item within 2.5 units (careful, enemies near you hurt too)
 - Health, score and the remaining items are shown in the top left corner
 
 ## Tests
@@ -42,4 +45,4 @@ Run them with Window > General > Test Runner > EditMode > Run All, or with the m
 
 - Cube Arena > Build Arena Scene: rebuilds `Assets/Scenes/Arena.unity` from basic shapes (`Assets/Editor/ArenaBuilder.cs`)
 - Cube Arena > Run Tests: runs the tests and prints `TESTS PASS` or `TESTS FAIL` to the Console (`Assets/Editor/TestJob.cs`)
-- Cube Arena > Run Play Bot: enters Play mode, moves the player onto an enemy, a potion and a gem, and prints `PLAYBOT PASS` or `PLAYBOT FAIL` (`Assets/Editor/PlayBot.cs`)
+- Cube Arena > Run Play Bot: enters Play mode, moves the player onto an enemy, a potion and a gem, tests the pulse next to a gem, and prints `PLAYBOT PASS` or `PLAYBOT FAIL` (`Assets/Editor/PlayBot.cs`)
