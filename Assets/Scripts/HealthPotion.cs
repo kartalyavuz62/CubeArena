@@ -1,31 +1,14 @@
-using UnityEngine;
-
-// INCREASES the protected value: a pickup that heals the player once.
-public class HealthPotion : MonoBehaviour
+// CHILD CLASS: INCREASES the protected value (Health).
+public class HealthPotion : Interactable
 {
-    [SerializeField] private int healAmount = 25;
-    [SerializeField] private float spinSpeed = 90f;
-
-    public int HealAmount
+    protected override void Apply(PlayerController player)
     {
-        get { return healAmount; }
+        base.Apply(player);      // keep the parent's log line
+        player.Heal(amount);     // then add the potion's own behaviour
     }
 
-    private void Update()
+    public override string Describe()
     {
-        // Spin so the player can see it is a pickup.
-        transform.Rotate(0f, spinSpeed * Time.deltaTime, 0f);
-    }
-
-    private void OnTriggerEnter(Collider other)
-    {
-        PlayerController player = other.GetComponent<PlayerController>();
-        if (player == null)
-        {
-            return;
-        }
-
-        player.Heal(healAmount);
-        Destroy(gameObject);
+        return "Potion: +" + amount + " health";
     }
 }

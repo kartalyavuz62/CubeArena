@@ -12,6 +12,7 @@ public class PlayerController : MonoBehaviour
     // Private state.
     private CharacterStats stats;
     private int health;
+    private int score;
 
     // PROTECTED VALUE with a guard in the setter.
     // Other scripts can read Health, but only this class can set it.
@@ -49,12 +50,18 @@ public class PlayerController : MonoBehaviour
         get { return stats.CharacterName; }
     }
 
+    public int Score
+    {
+        get { return score; }
+    }
+
     // Start values are set here (no constructor in a MonoBehaviour).
     private void Start()
     {
         // Create the data class object with "new".
         stats = new CharacterStats(characterName, moveSpeed, maxHealth);
         Health = stats.MaxHealth;
+        score = 0;
         Debug.Log(CharacterName + " starts with " + Health + "/" + MaxHealth + " health.");
     }
 
@@ -78,7 +85,7 @@ public class PlayerController : MonoBehaviour
         transform.position = position;
     }
 
-    // Called by things that hurt the player (Enemy).
+    // Called by Enemy (through Interactable).
     public void TakeDamage(int amount)
     {
         if (!IsAlive)
@@ -95,7 +102,7 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    // Called by things that heal the player (HealthPotion).
+    // Called by HealthPotion (through Interactable).
     public void Heal(int amount)
     {
         if (!IsAlive)
@@ -105,5 +112,17 @@ public class PlayerController : MonoBehaviour
 
         Health = Health + amount;
         Debug.Log(CharacterName + " healed " + amount + ". Health: " + Health + "/" + MaxHealth);
+    }
+
+    // Called by ScoreGem.
+    public void AddScore(int amount)
+    {
+        if (!IsAlive)
+        {
+            return;
+        }
+
+        score = score + amount;
+        Debug.Log(CharacterName + " got " + amount + " points. Score: " + score);
     }
 }
