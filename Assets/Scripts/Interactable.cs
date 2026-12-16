@@ -1,12 +1,11 @@
 using UnityEngine;
 
-// BASE CLASS for everything in the arena that does something to the player on touch.
+// BASE CLASS for everything in the arena that does something to the player.
 // The touch code is written only once, here. Child classes only override Apply().
 public class Interactable : MonoBehaviour
 {
-    // protected: child classes can use these fields, other classes cannot.
+    // protected: child classes can use this field, other classes cannot.
     [SerializeField] protected int amount = 10;
-    protected bool destroyAfterUse = true;
 
     [SerializeField] private float spinSpeed = 90f;
 
@@ -31,17 +30,15 @@ public class Interactable : MonoBehaviour
         }
 
         Apply(player);
-
-        if (destroyAfterUse)
-        {
-            Destroy(gameObject);
-        }
     }
 
     // VIRTUAL: what happens to the player. Each child class overrides it.
-    protected virtual void Apply(PlayerController player)
+    // Called on touch (above) and by ArenaManager through its List<Interactable>.
+    // The parent version is for one-time items: write a log line and remove the item.
+    public virtual void Apply(PlayerController player)
     {
-        Debug.Log(player.CharacterName + " touched " + name);
+        Debug.Log(player.CharacterName + " used " + name);
+        Destroy(gameObject);
     }
 
     // VIRTUAL: a short text for the on-screen list.

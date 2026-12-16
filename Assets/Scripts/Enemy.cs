@@ -1,14 +1,9 @@
 // CHILD CLASS: DECREASES the protected value (Health).
 public class Enemy : Interactable
 {
-    private void Awake()
+    public override void Apply(PlayerController player)
     {
-        destroyAfterUse = false;     // enemies stay in the arena (protected field from the parent)
-    }
-
-    protected override void Apply(PlayerController player)
-    {
-        player.TakeDamage(amount);   // no base.Apply(): the enemy replaces the parent's behaviour
+        player.TakeDamage(amount);   // no base.Apply(): the enemy is not removed, it stays in the arena
     }
 
     public override string Describe()
