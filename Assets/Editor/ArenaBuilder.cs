@@ -37,6 +37,7 @@ public static class ArenaBuilder
         Material playerMat = GetMaterial("Player", new Color(0.2f, 0.45f, 1f));
         Material enemyMat = GetMaterial("Enemy", new Color(0.9f, 0.15f, 0.15f));
         Material potionMat = GetMaterial("Potion", new Color(0.2f, 0.9f, 0.3f));
+        Material gemMat = GetMaterial("Gem", new Color(1f, 0.85f, 0.1f));
 
         Scene scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
 
@@ -76,6 +77,15 @@ public static class ArenaBuilder
         CreatePotion("Potion 2", new Vector3(7f, 0.5f, 7f), potionMat);
         CreatePotion("Potion 3", new Vector3(-7f, 0.5f, 7f), potionMat);
 
+        // Gems: yellow trigger cubes that give score.
+        CreateGem("Gem 1", new Vector3(0f, 0.5f, 7f), gemMat);
+        CreateGem("Gem 2", new Vector3(8f, 0.5f, -3f), gemMat);
+        CreateGem("Gem 3", new Vector3(-8f, 0.5f, 0f), gemMat);
+
+        // Manager: keeps all Interactables in one list and draws the HUD.
+        GameObject manager = new GameObject("Arena Manager");
+        manager.AddComponent<ArenaManager>();
+
         Directory.CreateDirectory("Assets/Scenes");
         EditorSceneManager.SaveScene(scene, ScenePath);
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
@@ -100,11 +110,29 @@ public static class ArenaBuilder
         enemy.transform.position = position;
         enemy.GetComponent<Renderer>().sharedMaterial = mat;
         enemy.GetComponent<BoxCollider>().isTrigger = true;
-        Enemy script = enemy.AddComponent<Enemy>();
+        SetAmount(enemy.AddComponent<Enemy>(), 20);
 
         // Set the private [SerializeField] value the same way the Inspector does.
-        SerializedObject so = new SerializedObject(script);
-        so.FindProperty("patrolOffset").vector3Value = patrolOffset;
+        SerializedObject so = new SerializedObject(enemy.AddComponent<Patrol>());
+        so.FindProperty("offset").vector3Value = patrolOffset;
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    private static void CreateGem(string name, Vector3 position, Material mat)
+    {
+        GameObject gem = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        gem.name = name;
+        gem.transform.position = position;
+        gem.transform.localScale = new Vector3(0.5f, 0.5f, 0.5f);
+        gem.GetComponent<Renderer>().sharedMaterial = mat;
+        gem.GetComponent<BoxCollider>().isTrigger = true;
+        SetAmount(gem.AddComponent<ScoreGem>(), 10);
+    }
+
+    private static void SetAmount(Interactable item, int amount)
+    {
+        SerializedObject so = new SerializedObject(item);
+        so.FindProperty("amount").intValue = amount;
         so.ApplyModifiedPropertiesWithoutUndo();
     }
 
@@ -116,7 +144,7 @@ public static class ArenaBuilder
         potion.transform.localScale = new Vector3(0.6f, 0.6f, 0.6f);
         potion.GetComponent<Renderer>().sharedMaterial = mat;
         potion.GetComponent<SphereCollider>().isTrigger = true;
-        potion.AddComponent<HealthPotion>();
+        SetAmount(potion.AddComponent<HealthPotion>(), 25);
     }
 
     private static Material GetMaterial(string name, Color color)
