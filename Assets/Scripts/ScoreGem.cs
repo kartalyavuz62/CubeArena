@@ -1,9 +1,9 @@
 // CHILD CLASS: gives the player score points.
 public class ScoreGem : Interactable
 {
-    protected override void Apply(PlayerController player)
+    public override void Apply(PlayerController player)
     {
-        base.Apply(player);
+        base.Apply(player);          // parent: log line + remove the gem
         player.AddScore(amount);
     }
 
