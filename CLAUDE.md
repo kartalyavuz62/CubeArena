@@ -25,4 +25,4 @@ Unity 6000.4.1f1 OOP course project. Step 1 done (11 Dec), Step 2 done (18 Dec c
 - In EditMode tests never `SendMessage("Start")` on a MonoBehaviour (`ShouldRunBehaviour()` assert); call `Start()` with reflection.
 - Unity 6000.4: `FindFirstObjectByType` and `FindObjectsSortMode` are obsolete (CS0618). Use `FindAnyObjectByType<T>()` and `FindObjectsByType<T>()`.
 - Play-mode check: `touch Temp/play_bot.trigger` (handled by `Assets/Editor/PlayBot.cs`), log line `PLAYBOT PASS|FAIL ... #JOB_DONE_OK`.
-- Step 2 structure: touch code only in `Interactable`; children only override `Apply` / `Describe`. Movement lives in `Patrol`, not in `Enemy`.
+- Step 2 structure: touch code only in `Interactable`; children only override `Apply` / `Describe`; parent `Apply` logs + destroys, so one-time items call `base.Apply`, Enemy does not. `ArenaManager.Pulse()` (Space) calls `item.Apply` through `List<Interactable>`. Movement lives in `Patrol`, not in `Enemy`.
