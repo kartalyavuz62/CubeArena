@@ -1,6 +1,6 @@
 # CLAUDE.md - Cube Arena
 
-Unity 6000.4.1f1 OOP course project (Step 1 due Fri 11 Dec 14:00).
+Unity 6000.4.1f1 OOP course project. Step 1 done (11 Dec), Step 2 done (18 Dec class), final upload on UZEM 21-25 Dec.
 
 ## Rules
 - Talk to Kartal in Turkish; code, comments, commits and docs in English.
@@ -23,3 +23,6 @@ Unity 6000.4.1f1 OOP course project (Step 1 due Fri 11 Dec 14:00).
 - `Scene` type needs `using UnityEngine.SceneManagement;` (not only `UnityEditor.SceneManagement`).
 - Run tests from outside: `touch Temp/run_tests.trigger` (handled by `Assets/Editor/TestJob.cs`), log line `TESTS PASS|FAIL ... #JOB_DONE_OK`. Wait for compile to finish first, a domain reload stops the run.
 - In EditMode tests never `SendMessage("Start")` on a MonoBehaviour (`ShouldRunBehaviour()` assert); call `Start()` with reflection.
+- Unity 6000.4: `FindFirstObjectByType` and `FindObjectsSortMode` are obsolete (CS0618). Use `FindAnyObjectByType<T>()` and `FindObjectsByType<T>()`.
+- Play-mode check: `touch Temp/play_bot.trigger` (handled by `Assets/Editor/PlayBot.cs`), log line `PLAYBOT PASS|FAIL ... #JOB_DONE_OK`.
+- Step 2 structure: touch code only in `Interactable`; children only override `Apply` / `Describe`. Movement lives in `Patrol`, not in `Enemy`.
