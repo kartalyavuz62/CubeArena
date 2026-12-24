@@ -9,9 +9,18 @@ public class Interactable : MonoBehaviour
 
     [SerializeField] private float spinSpeed = 90f;
 
+    private bool isUsed;
+
     public int Amount
     {
         get { return amount; }
+    }
+
+    // Destroy() removes an object only at the end of the frame. Until then this
+    // property tells that the item is already used, so it cannot be used twice.
+    public bool IsUsed
+    {
+        get { return isUsed; }
     }
 
     private void Update()
@@ -24,7 +33,7 @@ public class Interactable : MonoBehaviour
     private void OnTriggerEnter(Collider other)
     {
         PlayerController player = other.GetComponent<PlayerController>();
-        if (player == null)
+        if (player == null || !player.IsAlive || isUsed)
         {
             return;
         }
@@ -38,6 +47,13 @@ public class Interactable : MonoBehaviour
     public virtual void Apply(PlayerController player)
     {
         Debug.Log(player.CharacterName + " used " + name);
+        Remove();
+    }
+
+    // Common remove code: marks the item as used and destroys it.
+    protected void Remove()
+    {
+        isUsed = true;
         Destroy(gameObject);
     }
 

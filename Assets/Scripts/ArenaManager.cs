@@ -42,9 +42,13 @@ public class ArenaManager : MonoBehaviour
 
         foreach (Interactable item in items)
         {
-            if (item == null)
+            if (!player.IsAlive)
             {
-                continue;    // already used (destroyed)
+                return;      // an enemy in this pulse was deadly
+            }
+            if (item == null || item.IsUsed)
+            {
+                continue;    // already used
             }
 
             float distance = Vector3.Distance(item.transform.position, player.transform.position);

@@ -16,6 +16,7 @@ public class InteractableTests
     public void SetUp()
     {
         playerObject = new GameObject("TestPlayer");
+        playerObject.AddComponent<BoxCollider>();
         player = playerObject.AddComponent<PlayerController>();
         typeof(PlayerController).GetMethod("Start", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(player, null);
         itemsObject = new GameObject("TestItems");
@@ -43,6 +44,34 @@ public class InteractableTests
     private void ExpectDestroy()
     {
         LogAssert.Expect(LogType.Error, new Regex("Destroy may not be called from edit mode"));
+    }
+
+    // Does what Unity does when the player touches an item.
+    private void Touch(Interactable item)
+    {
+        MethodInfo method = typeof(Interactable).GetMethod("OnTriggerEnter", BindingFlags.NonPublic | BindingFlags.Instance);
+        method.Invoke(item, new object[] { playerObject.GetComponent<Collider>() });
+    }
+
+    [Test]
+    public void UsedGemCannotBeUsedAgainInTheSameFrame()
+    {
+        Interactable item = AddItem<ScoreGem>(10);
+        ExpectDestroy();
+        Touch(item);
+        Assert.IsTrue(item.IsUsed);
+        Touch(item);
+        Assert.AreEqual(10, player.Score);
+    }
+
+    [Test]
+    public void DeadPlayerDoesNotUseItems()
+    {
+        player.TakeDamage(999);
+        Interactable item = AddItem<HealthPotion>(25);
+        Touch(item);
+        Assert.IsFalse(item.IsUsed);
+        Assert.AreEqual(0, player.Health);
     }
 
     [Test]
