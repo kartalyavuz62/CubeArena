@@ -35,3 +35,21 @@
 - **My prompt:** "Evet, çalıştı" (go on to phase 5: automated test)
 - **The fix:** `SendMessage("Start")` is not allowed on a MonoBehaviour in Edit Mode; call the private `Start()` with reflection (`GetMethod("Start", BindingFlags.NonPublic | BindingFlags.Instance).Invoke`). Also: create the trigger only after compile finished, a domain reload stops a running test run
 - **Did it work?:** yes, `TESTS PASS passed=7 failed=0 #JOB_DONE_OK`
+
+## One gem could give its score twice
+- **When I:** reviewed the old code before the final submission (touch a gem and press Space in the same frame)
+- **I expected:** one gem gives 10 points once
+- **But:** `Destroy()` removes the object only at the end of the frame, so `item == null` was still false and `Apply` could run a second time
+- **Output Log:** nothing (no warning or error)
+- **My prompt:** check the old code for mistakes and possible bugs and fix them
+- **The fix:** `Interactable` has a private `isUsed` flag with the property `IsUsed`; `OnTriggerEnter` and `Pulse` skip used items
+- **Did it work?:** yes, test `UsedGemCannotBeUsedAgainInTheSameFrame` passes
+
+## Unity hung while compiling
+- **When I:** ran the EditMode tests from the command line
+- **I expected:** a result in about a minute
+- **But:** no result after more than 6 minutes, the compiler used 0% CPU
+- **Output Log:** last line `Starting: ... bee_backend ... ScriptAssemblies`, no error
+- **My prompt:** same as above
+- **The fix:** the disk was full and iCloud had moved about 2900 project files off the Mac, so every read waited for a download. Tests run in a clone outside the Desktop
+- **Did it work?:** yes, all tests run in 14 seconds

@@ -1,6 +1,6 @@
 # CLAUDE.md - Cube Arena
 
-Unity 6000.4.1f1 OOP course project. Step 1 done (11 Dec), Step 2 done (18 Dec class), final upload on UZEM 21-25 Dec.
+Unity 6000.4.1f1 OOP course project. Step 1 done (11 Dec), Step 2 done (18 Dec class), final version done (24 Dec), upload on UZEM 21-25 Dec.
 
 ## Rules
 - Talk to Kartal in Turkish; code, comments, commits and docs in English.
@@ -25,4 +25,7 @@ Unity 6000.4.1f1 OOP course project. Step 1 done (11 Dec), Step 2 done (18 Dec c
 - In EditMode tests never `SendMessage("Start")` on a MonoBehaviour (`ShouldRunBehaviour()` assert); call `Start()` with reflection.
 - Unity 6000.4: `FindFirstObjectByType` and `FindObjectsSortMode` are obsolete (CS0618). Use `FindAnyObjectByType<T>()` and `FindObjectsByType<T>()`.
 - Play-mode check: `touch Temp/play_bot.trigger` (handled by `Assets/Editor/PlayBot.cs`), log line `PLAYBOT PASS|FAIL ... #JOB_DONE_OK`.
-- Step 2 structure: touch code only in `Interactable`; children only override `Apply` / `Describe`; parent `Apply` logs + destroys, so one-time items call `base.Apply`, Enemy does not. `ArenaManager.Pulse()` (Space) calls `item.Apply` through `List<Interactable>`. Movement lives in `Patrol`, not in `Enemy`.
+- Structure: touch and remove code only in the abstract `Interactable`; children override `Apply` / `Describe`. One-time items call `base.Apply`, Enemy does not. `ArenaManager` = rules, `ArenaHud` = text, `Patrol` = movement.
+- `Destroy()` works at the end of the frame, so `item == null` is not enough to skip a used item: also check `IsUsed`.
+- `ArenaManager` stops the clock (`Time.timeScale = 0`) when the game ends and starts it again in `Start()`. Wait with `Time.realtimeSinceStartup` in the play bot.
+- The project folder is on the Desktop, which iCloud syncs. With a full disk macOS moves the files to the cloud and Unity hangs while compiling at 0% CPU (`find . -flags +dataless | wc -l`). Test in a clone outside Desktop and Documents.
