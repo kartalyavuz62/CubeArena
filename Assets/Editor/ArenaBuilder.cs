@@ -82,9 +82,10 @@ public static class ArenaBuilder
         CreateGem("Gem 2", new Vector3(8f, 0.5f, -3f), gemMat);
         CreateGem("Gem 3", new Vector3(-8f, 0.5f, 0f), gemMat);
 
-        // Manager: keeps all Interactables in one list and draws the HUD.
+        // Manager: game rules. HUD: text on screen.
         GameObject manager = new GameObject("Arena Manager");
         manager.AddComponent<ArenaManager>();
+        manager.AddComponent<ArenaHud>();
 
         Directory.CreateDirectory("Assets/Scenes");
         EditorSceneManager.SaveScene(scene, ScenePath);

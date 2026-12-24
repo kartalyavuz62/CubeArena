@@ -36,6 +36,12 @@ public class InteractableTests
         SerializedObject so = new SerializedObject(item);
         so.FindProperty("amount").intValue = amount;
         so.ApplyModifiedPropertiesWithoutUndo();
+        // Awake() does not run in Edit Mode, so call Enemy's private Awake with reflection.
+        MethodInfo awake = typeof(T).GetMethod("Awake", BindingFlags.NonPublic | BindingFlags.Instance);
+        if (awake != null)
+        {
+            awake.Invoke(item, null);
+        }
         return item;
     }
 
@@ -117,10 +123,54 @@ public class InteractableTests
     }
 
     [Test]
+    public void BaseClassAndDescribeAreAbstract()
+    {
+        Assert.IsTrue(typeof(Interactable).IsAbstract);
+        Assert.IsTrue(typeof(Interactable).GetMethod("Describe").IsAbstract);
+        Assert.IsFalse(typeof(Interactable).GetMethod("Apply").IsAbstract);
+    }
+
+    [Test]
+    public void InterfaceHurtsPlayerAndEnemy()
+    {
+        Enemy enemy = AddItem<Enemy>(20);
+        IDamageable[] targets = { player, enemy };
+        foreach (IDamageable target in targets)
+        {
+            target.TakeDamage(10);    // same call, two different classes
+        }
+        Assert.AreEqual(player.MaxHealth - 10, player.Health);
+        Assert.AreEqual(30, enemy.Health);
+    }
+
+    [Test]
+    public void EnemyHealthGuardAndDeath()
+    {
+        Enemy enemy = AddItem<Enemy>(20);
+        enemy.TakeDamage(-50);
+        Assert.AreEqual(40, enemy.Health);
+        ExpectDestroy();
+        enemy.TakeDamage(999);
+        Assert.AreEqual(0, enemy.Health);
+        Assert.IsFalse(enemy.IsAlive);
+        Assert.IsTrue(enemy.IsUsed);
+        Touch(enemy);
+        Assert.AreEqual(player.MaxHealth, player.Health);
+    }
+
+    [Test]
+    public void OnlyGemsAreNeededToWin()
+    {
+        Assert.IsFalse(AddItem<Enemy>(20).IsNeededToWin);
+        Assert.IsFalse(AddItem<HealthPotion>(25).IsNeededToWin);
+        Assert.IsTrue(AddItem<ScoreGem>(10).IsNeededToWin);
+    }
+
+    [Test]
     public void DescribeIsDifferentForEachChild()
     {
         Interactable[] items = { AddItem<Enemy>(20), AddItem<HealthPotion>(25), AddItem<ScoreGem>(10) };
-        Assert.AreEqual("Enemy: -20 health", items[0].Describe());
+        Assert.AreEqual("Enemy: -20 health (enemy health 40)", items[0].Describe());
         Assert.AreEqual("Potion: +25 health", items[1].Describe());
         Assert.AreEqual("Gem: +10 score", items[2].Describe());
     }

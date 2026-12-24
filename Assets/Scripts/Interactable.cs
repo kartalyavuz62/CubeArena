@@ -1,8 +1,9 @@
 using UnityEngine;
 
-// BASE CLASS for everything in the arena that does something to the player.
-// The touch code is written only once, here. Child classes only override Apply().
-public class Interactable : MonoBehaviour
+// ABSTRACT BASE CLASS for everything in the arena that does something to the player.
+// abstract: there is no plain "Interactable" in the game, only its child classes.
+// The touch code is written only once, here.
+public abstract class Interactable : MonoBehaviour
 {
     // protected: child classes can use this field, other classes cannot.
     [SerializeField] protected int amount = 10;
@@ -57,9 +58,13 @@ public class Interactable : MonoBehaviour
         Destroy(gameObject);
     }
 
-    // VIRTUAL: a short text for the on-screen list.
-    public virtual string Describe()
+    // ABSTRACT: a short text for the on-screen list. It has no body here,
+    // so every child class must write its own version.
+    public abstract string Describe();
+
+    // VIRTUAL: false for most items. An item that must be collected to win overrides it.
+    public virtual bool IsNeededToWin
     {
-        return name;
+        get { return false; }
     }
 }

@@ -1,7 +1,8 @@
 using UnityEngine;
 
 // Main character: the cube the player moves with the keyboard.
-public class PlayerController : MonoBehaviour
+// It implements the interface IDamageable, like Enemy.
+public class PlayerController : MonoBehaviour, IDamageable
 {
     // Values set in the Inspector (private, but visible in the Inspector).
     [SerializeField] private string characterName = "Hero";
@@ -102,7 +103,7 @@ public class PlayerController : MonoBehaviour
         return Vector3.ClampMagnitude(new Vector3(x, 0f, z), 1f);
     }
 
-    // Called by Enemy (through Interactable).
+    // Promised by IDamageable. Called by Enemy.Apply().
     public void TakeDamage(int amount)
     {
         // A negative amount would heal, so it is ignored.
