@@ -50,9 +50,19 @@ public class PlayerController : MonoBehaviour
         get { return stats.CharacterName; }
     }
 
+    // SECOND PROTECTED VALUE with a guard in the setter.
     public int Score
     {
         get { return score; }
+        private set
+        {
+            // Guard: the score is never below 0.
+            if (value < 0)
+            {
+                value = 0;
+            }
+            score = value;
+        }
     }
 
     // Start values are set here (no constructor in a MonoBehaviour).
@@ -61,7 +71,7 @@ public class PlayerController : MonoBehaviour
         // Create the data class object with "new".
         stats = new CharacterStats(characterName, moveSpeed, maxHealth);
         Health = stats.MaxHealth;
-        score = 0;
+        Score = 0;
         Debug.Log(CharacterName + " starts with " + Health + "/" + MaxHealth + " health.");
     }
 
@@ -75,7 +85,7 @@ public class PlayerController : MonoBehaviour
         // Keyboard movement: WASD or arrow keys.
         float x = Input.GetAxis("Horizontal");
         float z = Input.GetAxis("Vertical");
-        Vector3 direction = new Vector3(x, 0f, z);
+        Vector3 direction = GetDirection(x, z);
         transform.Translate(direction * stats.MoveSpeed * Time.deltaTime, Space.World);
 
         // Keep the player inside the arena.
@@ -85,10 +95,18 @@ public class PlayerController : MonoBehaviour
         transform.position = position;
     }
 
+    // Two keys at once give a longer vector (1.41), so the length is limited to 1:
+    // diagonal movement is not faster than straight movement.
+    private Vector3 GetDirection(float x, float z)
+    {
+        return Vector3.ClampMagnitude(new Vector3(x, 0f, z), 1f);
+    }
+
     // Called by Enemy (through Interactable).
     public void TakeDamage(int amount)
     {
-        if (!IsAlive)
+        // A negative amount would heal, so it is ignored.
+        if (!IsAlive || amount < 0)
         {
             return;
         }
@@ -105,7 +123,8 @@ public class PlayerController : MonoBehaviour
     // Called by HealthPotion (through Interactable).
     public void Heal(int amount)
     {
-        if (!IsAlive)
+        // A negative amount would hurt, so it is ignored.
+        if (!IsAlive || amount < 0)
         {
             return;
         }
@@ -117,12 +136,12 @@ public class PlayerController : MonoBehaviour
     // Called by ScoreGem.
     public void AddScore(int amount)
     {
-        if (!IsAlive)
+        if (!IsAlive || amount < 0)
         {
             return;
         }
 
-        score = score + amount;
+        Score = Score + amount;
         Debug.Log(CharacterName + " got " + amount + " points. Score: " + score);
     }
 }

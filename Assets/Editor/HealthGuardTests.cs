@@ -64,6 +64,42 @@ public class HealthGuardTests
     }
 
     [Test]
+    public void NegativeAmountsAreIgnored()
+    {
+        player.TakeDamage(40);
+        player.AddScore(10);
+        player.TakeDamage(-30);
+        player.Heal(-30);
+        player.AddScore(-30);
+        Assert.AreEqual(player.MaxHealth - 40, player.Health);
+        Assert.AreEqual(10, player.Score);
+    }
+
+    [Test]
+    public void ScoreSetterNeverGoesBelowZero()
+    {
+        // The setter is private, so the test calls it with reflection.
+        typeof(PlayerController).GetProperty("Score").GetSetMethod(true).Invoke(player, new object[] { -5 });
+        Assert.AreEqual(0, player.Score);
+    }
+
+    [Test]
+    public void DiagonalMovementIsNotFaster()
+    {
+        MethodInfo method = typeof(PlayerController).GetMethod("GetDirection", BindingFlags.NonPublic | BindingFlags.Instance);
+        Vector3 diagonal = (Vector3)method.Invoke(player, new object[] { 1f, 1f });
+        Vector3 slow = (Vector3)method.Invoke(player, new object[] { 0.5f, 0f });
+        Assert.AreEqual(1f, diagonal.magnitude, 0.001f);
+        Assert.AreEqual(0.5f, slow.magnitude, 0.001f);
+    }
+
+    [Test]
+    public void CharacterStatsSpeedIsNeverNegative()
+    {
+        Assert.AreEqual(0f, new CharacterStats("Snail", -3f, 100).MoveSpeed);
+    }
+
+    [Test]
     public void CharacterStatsKeepsConstructorValues()
     {
         CharacterStats stats = new CharacterStats("Tank", 3.5f, 150);

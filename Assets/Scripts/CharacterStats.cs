@@ -11,6 +11,12 @@ public class CharacterStats
     public CharacterStats(string characterName, float moveSpeed, int maxHealth)
     {
         this.characterName = characterName;
+
+        // Guard: a negative speed would turn the controls around.
+        if (moveSpeed < 0f)
+        {
+            moveSpeed = 0f;
+        }
         this.moveSpeed = moveSpeed;
 
         // Guard: a character must have at least 1 max health.
